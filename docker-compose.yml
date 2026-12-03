@@ -1,0 +1,82 @@
+services:
+  auth-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:-local-auth-password}
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_user -d auth_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  loans-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: loans_db
+      POSTGRES_USER: loans_user
+      POSTGRES_PASSWORD: ${LOAN_DB_PASSWORD:-local-loan-password}
+    volumes:
+      - loans-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loans_user -d loans_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  auth-service:
+    build: .
+    command: ["uvicorn", "app.auth_service.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-local-development-only-secret-change-before-deploying}
+      DATABASE_URL: postgresql+psycopg://auth_user:${AUTH_DB_PASSWORD:-local-auth-password}@auth-db:5432/auth_db
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    expose:
+      - "8001"
+
+  loan-service:
+    build: .
+    command: ["uvicorn", "app.loan_service.main:app", "--host", "0.0.0.0", "--port", "8002"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-local-development-only-secret-change-before-deploying}
+      DATABASE_URL: postgresql+psycopg://loans_user:${LOAN_DB_PASSWORD:-local-loan-password}@loans-db:5432/loans_db
+    depends_on:
+      loans-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    expose:
+      - "8002"
+
+  gateway:
+    build: .
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8001
+      LOAN_SERVICE_URL: http://loan-service:8002
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      loan-service:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  auth-db-data:
+  loans-db-data:

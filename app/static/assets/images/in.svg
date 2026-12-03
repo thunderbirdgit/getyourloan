@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 580" role="img" aria-labelledby="title desc">
+  <title id="title">Planning a brighter future together</title>
+  <desc id="desc">A warm illustration of an Indian family sitting together and talking about their plans.</desc>
+  <defs>
+    <linearGradient id="wall" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f8e6c6"/><stop offset="1" stop-color="#e7c99f"/></linearGradient>
+    <linearGradient id="cloth" x1="0" x2="1"><stop stop-color="#2f8264"/><stop offset="1" stop-color="#1e5c4a"/></linearGradient>
+  </defs>
+  <rect width="720" height="580" fill="url(#wall)"/>
+  <circle cx="570" cy="111" r="60" fill="#f3b85e" opacity=".8"/>
+  <path d="M0 416c117-61 217-39 329-8s221 33 391-21v193H0z" fill="#e2bb8d"/>
+  <path d="M75 103h201v192H75z" fill="#f8efd9"/><path d="M94 122h164v150H94z" fill="#b9d1c0"/>
+  <path d="M175 122v150M94 196h164" stroke="#f8efd9" stroke-width="10"/>
+  <path d="M0 470h720v110H0z" fill="#bd865d"/>
+  <path d="M63 430c8-41 36-67 81-67s73 26 81 67l11 73H52z" fill="url(#cloth)"/>
+  <path d="M70 426c12-24 43-39 74-39 32 0 62 15 75 39" fill="none" stroke="#e9b879" stroke-width="8"/>
+  <ellipse cx="145" cy="302" rx="50" ry="62" fill="#a96543"/>
+  <path d="M95 305c-7-65 25-97 70-89 35 6 46 39 40 77-13-19-34-33-58-34-19 0-35 11-52 46" fill="#282326"/>
+  <path d="M111 305c9-8 19-8 27 0m25 0c8-8 18-8 27 0" fill="none" stroke="#392722" stroke-width="5" stroke-linecap="round"/>
+  <path d="M137 332c10 9 23 9 33 0" fill="none" stroke="#6b3831" stroke-width="4" stroke-linecap="round"/>
+  <path d="M188 328c17 10 31 24 39 42" fill="none" stroke="#a96543" stroke-width="11" stroke-linecap="round"/>
+  <path d="M290 434c6-49 40-79 88-79s82 30 88 79l10 69H280z" fill="#d78b47"/>
+  <path d="M296 417c19-20 47-31 82-31 33 0 60 11 80 31" fill="none" stroke="#f1c78c" stroke-width="8"/>
+  <ellipse cx="378" cy="292" rx="54" ry="65" fill="#8e503a"/>
+  <path d="M324 290c0-59 25-93 64-93 43 0 64 37 61 88-19-22-37-35-64-35-24 0-43 15-61 40" fill="#282326"/>
+  <path d="M345 300c8-7 18-7 26 0m24 0c8-7 18-7 26 0" fill="none" stroke="#322421" stroke-width="5" stroke-linecap="round"/>
+  <path d="M364 329c10 8 22 8 32 0" fill="none" stroke="#62352d" stroke-width="4" stroke-linecap="round"/>
+  <path d="M334 351c-22 8-42 21-55 39" fill="none" stroke="#8e503a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M472 427c7-41 35-65 75-65s68 24 75 65l9 64H462z" fill="#596b91"/>
+  <ellipse cx="547" cy="307" rx="46" ry="57" fill="#bb7956"/>
+  <path d="M500 303c0-52 22-81 55-81 39 0 58 31 54 77-14-19-32-31-54-31-20 0-38 12-55 35" fill="#322922"/>
+  <path d="M518 308c7-6 15-6 22 0m22 0c7-6 15-6 22 0" fill="none" stroke="#392722" stroke-width="4" stroke-linecap="round"/>
+  <path d="M533 335c9 7 19 7 28 0" fill="none" stroke="#794238" stroke-width="4" stroke-linecap="round"/>
+  <path d="M504 345c-14 8-24 17-34 31" fill="none" stroke="#bb7956" stroke-width="10" stroke-linecap="round"/>
+  <rect x="257" y="376" width="70" height="47" rx="4" transform="rotate(-8 257 376)" fill="#f6f1df"/>
+  <path d="m268 391 37-6m-35 17 26-4" stroke="#8d9c7d" stroke-width="4" stroke-linecap="round"/>
+  <path d="M630 147c19-27 53-27 72 0-18 25-54 25-72 0z" fill="#f8f0dd" opacity=".8"/>
+  <circle cx="624" cy="147" r="8" fill="#97ad72"/><circle cx="704" cy="147" r="8" fill="#97ad72"/>
+</svg>

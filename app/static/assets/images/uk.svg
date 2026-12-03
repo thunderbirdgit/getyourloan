@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 580" role="img" aria-labelledby="title desc">
+  <title id="title">A new chapter in the United Kingdom</title>
+  <desc id="desc">A calm illustration of two people in the United Kingdom talking through a plan over tea.</desc>
+  <defs>
+    <linearGradient id="room" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e8e3ee"/><stop offset="1" stop-color="#cacbdc"/></linearGradient>
+    <linearGradient id="coat" x1="0" x2="1"><stop stop-color="#74678c"/><stop offset="1" stop-color="#514867"/></linearGradient>
+  </defs>
+  <rect width="720" height="580" fill="url(#room)"/>
+  <circle cx="567" cy="107" r="59" fill="#efcb7d"/>
+  <path d="M0 416c115-46 223-28 341-4s220 18 379-45v213H0z" fill="#cbc4b1"/>
+  <path d="M66 93h222v227H66z" fill="#f5f0e8"/><path d="M87 113h180v187H87z" fill="#b5c5c6"/>
+  <path d="M177 113v187M87 205h180" stroke="#f5f0e8" stroke-width="11"/>
+  <path d="M0 469h720v111H0z" fill="#ad886f"/>
+  <path d="M58 430c8-42 36-68 82-68s74 26 82 68l10 67H47z" fill="#bb705e"/>
+  <path d="M70 418c17-20 42-31 70-31 29 0 54 11 71 31" fill="none" stroke="#d79b88" stroke-width="8"/>
+  <ellipse cx="141" cy="305" rx="48" ry="60" fill="#edc19b"/>
+  <path d="M93 302c-4-55 22-86 61-86 38 0 53 31 49 75-13-18-32-30-55-30-20 0-39 13-55 41" fill="#554139"/>
+  <path d="M109 310c7-6 16-6 23 0m22 0c7-6 16-6 23 0" fill="none" stroke="#503c32" stroke-width="5" stroke-linecap="round"/>
+  <path d="M126 337c9 8 20 8 29 0" fill="none" stroke="#a56f5e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M181 346c17 7 30 21 38 37" fill="none" stroke="#edc19b" stroke-width="11" stroke-linecap="round"/>
+  <path d="M298 432c8-46 42-76 90-76s82 30 90 76l10 64H287z" fill="url(#coat)"/>
+  <path d="m359 360 28 29 30-29" fill="#f4eee5"/>
+  <ellipse cx="389" cy="296" rx="53" ry="64" fill="#965f48"/>
+  <path d="M336 292c-1-58 26-91 65-91 42 0 61 34 57 86-17-22-37-34-62-34-23 0-43 14-60 39" fill="#302b2d"/>
+  <path d="M355 302c8-7 17-7 25 0m23 0c8-7 17-7 25 0" fill="none" stroke="#302626" stroke-width="5" stroke-linecap="round"/>
+  <path d="M374 331c10 8 21 8 31 0" fill="none" stroke="#673d36" stroke-width="4" stroke-linecap="round"/>
+  <path d="M344 353c-17 8-31 20-40 36" fill="none" stroke="#965f48" stroke-width="11" stroke-linecap="round"/>
+  <path d="m258 373 101-13 9 58-102 14z" fill="#f7f3e9"/>
+  <path d="m276 392 51-7m-47 24 39-5" stroke="#91a27e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M569 373h95c0 26-17 42-48 42s-47-16-47-42z" fill="#faf5ea"/>
+  <path d="M663 381h13c17 0 17 23 0 23h-13" fill="none" stroke="#faf5ea" stroke-width="8"/>
+  <path d="M586 361c0-12 8-17 8-28m20 28c0-12 8-17 8-28" fill="none" stroke="#fff9ee" stroke-width="4" stroke-linecap="round"/>
+  <path d="M573 422h104" stroke="#805d4d" stroke-width="9" stroke-linecap="round"/>
+</svg>
