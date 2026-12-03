@@ -13,6 +13,23 @@ application does not make lending or approval decisions.
 | `/us` | United States | USD | +1 | 10,000 USD |
 | `/uk` | United Kingdom | GBP | +44 | 10,000 GBP |
 
+## Website screenshots
+
+These screenshots show the United Kingdom landing page, loan request form, and
+submission confirmation.
+
+### Landing page
+
+![GetYourLoan UK landing page](docs/screenshots/landing-page.png)
+
+### Loan details
+
+![GetYourLoan loan details form](docs/screenshots/loan-details-page.png)
+
+### Loan success
+
+![GetYourLoan loan submission success page](docs/screenshots/loan-success-page.png)
+
 ## Architecture
 
 ```mermaid
