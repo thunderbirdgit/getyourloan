@@ -7,7 +7,8 @@ const regions = {
     locale: "en-IN",
     phoneCode: "+91",
     phoneExample: "98765 43210",
-    image: "/assets/images/in.svg",
+    image: "/assets/images/india-family.jpg",
+    imageAlt: "Parents and child sharing a cheerful moment beside their car in India.",
     headline: "A little help for a big next step.",
     intro: "From a new beginning to a long-held plan, start with a loan request that feels clear and considered.",
     detail: "Made for your next chapter",
@@ -21,7 +22,8 @@ const regions = {
     locale: "en-US",
     phoneCode: "+1",
     phoneExample: "555 123 4567",
-    image: "/assets/images/us.svg",
+    image: "/assets/images/us-family.jpg",
+    imageAlt: "A father carrying his son as his family shares a sunny moment outdoors.",
     headline: "Make room for what comes next.",
     intro: "A new project, a fresh start, or something in between. Take a clear first step toward the plans that matter.",
     detail: "A simpler place to begin",
@@ -35,7 +37,8 @@ const regions = {
     locale: "en-GB",
     phoneCode: "+44",
     phoneExample: "7700 900123",
-    image: "/assets/images/uk.svg",
+    image: "/assets/images/uk-family.jpg",
+    imageAlt: "A family enjoying a view of Big Ben from the riverside in London.",
     headline: "Your next chapter starts here.",
     intro: "Whatever you're working towards, get your loan request off to a thoughtful, straightforward start.",
     detail: "A clear step, at your pace",
@@ -45,11 +48,17 @@ const regions = {
 
 const app = document.querySelector("#app");
 const accountLink = document.querySelector("#account-link");
+const countrySelect = document.querySelector("#country-select");
 const segments = window.location.pathname.split("/").filter(Boolean);
 const regionCode = segments[0] && regions[segments[0]] ? segments[0] : null;
 const region = regionCode ? regions[regionCode] : null;
 const page = segments.length === 0 ? "home" : segments[1] || "country";
 const currencyLocales = { INR: "en-IN", USD: "en-US", GBP: "en-GB" };
+
+countrySelect.value = regionCode ? `/${regionCode}` : "";
+countrySelect.addEventListener("change", () => {
+  if (countrySelect.value) window.location.assign(countrySelect.value);
+});
 
 function formatAmount(amount, currency) {
   return new Intl.NumberFormat(currencyLocales[currency] || "en-US", {
@@ -70,13 +79,14 @@ function formatAmountForRegion(amount) {
 }
 
 function setAccountLink(signedIn) {
-  const destination = regionCode ? `/${regionCode}/login` : "/#countries";
+  accountLink.hidden = !regionCode;
+  if (!regionCode) return;
+
+  const destination = `/${regionCode}/login`;
   accountLink.href = signedIn && regionCode ? `/${regionCode}/loan-details` : destination;
   accountLink.innerHTML = signedIn && regionCode
     ? 'My application <span aria-hidden="true">↗</span>'
-    : regionCode
-      ? 'Sign in <span aria-hidden="true">↗</span>'
-      : 'Choose country <span aria-hidden="true">↗</span>';
+    : 'Sign in <span aria-hidden="true">↗</span>';
 }
 
 async function request(path, options = {}) {
@@ -124,10 +134,14 @@ function homeView() {
       </div>
       <div class="home-visual">
         <div class="hero-image-frame">
-          <img src="/assets/images/in.svg" alt="Illustration of a family discussing their plans together">
+          <div class="hero-photo-collage" role="img" aria-label="Families in India, the United States, and the United Kingdom">
+            ${Object.entries(regions).map(([code, item]) => `
+              <img class="hero-photo hero-photo-${code}" src="${item.image}" alt="" aria-hidden="true">
+            `).join("")}
+          </div>
         </div>
         <div class="floating-note note-top"><span class="note-icon">✳</span><span>Made for real life<br><strong>and what's next</strong></span></div>
-        <div class="floating-note note-bottom"><span class="mini-avatar">g</span><span>One clear step<br><strong>at your pace</strong></span></div>
+        <div class="floating-note note-bottom"><span class="mini-avatar">C</span><span>One clear step<br><strong>at your pace</strong></span></div>
         <span class="visual-spark spark-one">✳</span><span class="visual-spark spark-two">✦</span>
       </div>
     </section>
@@ -139,9 +153,12 @@ function homeView() {
       <div class="country-grid">
         ${Object.entries(regions).map(([code, item]) => `
           <a class="country-card ${item.color}" href="/${code}">
-            <div class="country-card-top"><span class="country-code">${code.toUpperCase()}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
-            <h3>${item.shortName}</h3>
-            <span class="country-currency">${item.currency} · Up to ${item.symbol}10,000</span>
+            <div class="country-card-copy">
+              <div class="country-card-top"><span class="country-code">${code.toUpperCase()}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+              <h3>${item.shortName}</h3>
+              <span class="country-currency">${item.currency} · Up to ${item.symbol}10,000</span>
+            </div>
+            <img class="country-card-image" src="${item.image}" alt="" loading="lazy" decoding="async">
           </a>
         `).join("")}
       </div>
@@ -166,7 +183,7 @@ function countryView() {
       </div>
       <div class="country-visual">
         <div class="country-image-frame">
-          <img src="${region.image}" alt="Illustration of people in ${region.name} sharing ideas and planning their future">
+          <img src="${region.image}" alt="${region.imageAlt}" decoding="async">
         </div>
         <div class="region-badge"><span>${region.currency}</span><strong>Made for you</strong><small>${region.shortName}</small></div>
         <span class="visual-spark spark-one">✳</span><span class="visual-spark spark-two">✦</span>

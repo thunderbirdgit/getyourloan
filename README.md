@@ -1,9 +1,15 @@
-# GetYourLoan
+# ClearPath Lending
 
-GetYourLoan is a regional loan-request website built with Python, FastAPI,
+ClearPath Lending is a regional loan-request website built with Python, FastAPI,
 PostgreSQL, and Kubernetes. It separates the web gateway, authentication, and
 loan requests into services. The amount is a user-entered request only; the
 application does not make lending or approval decisions.
+
+The website uses the ClearPath Lending brand. Existing Kubernetes resource,
+namespace, secret, and local image names continue to use `getyourloan` so the
+current deployment commands and stored data remain compatible. ClearPath
+Lending is a proposed brand name; confirm trademark and domain availability
+before a public launch.
 
 ## Supported regions
 
@@ -15,20 +21,40 @@ application does not make lending or approval decisions.
 
 ## Website screenshots
 
-These screenshots show the United Kingdom landing page, loan request form, and
-submission confirmation.
+These screenshots show the home page, United Kingdom landing page, loan request
+form, and submission confirmation.
+
+### Home page
+
+![ClearPath Lending home page with regional family photos](docs/screenshots/home-page.png)
 
 ### Landing page
 
-![GetYourLoan UK landing page](docs/screenshots/landing-page.png)
+![ClearPath Lending UK landing page](docs/screenshots/landing-page.png)
 
 ### Loan details
 
-![GetYourLoan loan details form](docs/screenshots/loan-details-page.png)
+![ClearPath Lending loan details form](docs/screenshots/loan-details-page.png)
 
 ### Loan success
 
-![GetYourLoan loan submission success page](docs/screenshots/loan-success-page.png)
+![ClearPath Lending loan submission success page](docs/screenshots/loan-success-page.png)
+
+## Family photo credits and licenses
+
+The regional landing pages, home-page collage, and country cards use locally
+bundled, optimized photos from Pexels:
+
+| Region | Photographer | Photo source |
+| --- | --- | --- |
+| India | Patel Ankit | [Family in Sanand, India](https://www.pexels.com/photo/smiling-mother-with-father-and-daughter-in-car-14124346/) |
+| United States | RDNE Stock project | [A father carrying his son outdoors](https://www.pexels.com/photo/a-father-carrying-his-son-8208333/) |
+| United Kingdom | Jacqueline Goncalves | [Family by Big Ben in London](https://www.pexels.com/photo/family-enjoying-view-of-big-ben-in-london-34154999/) |
+
+All three photos are covered by the [Pexels License](https://www.pexels.com/license/),
+which permits free use and does not require attribution. Credits are included
+here for transparency. The photos are illustrative only; their subjects and
+photographers do not endorse ClearPath Lending.
 
 ## Architecture
 

@@ -4,23 +4,24 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f7f2">
-    <meta name="description" content="A clearer first step toward your next big thing. Explore a loan request for your country.">
-    <title>GetYourLoan — a clearer first step</title>
+    <meta name="description" content="ClearPath Lending offers a clearer first step toward your next big thing. Explore a loan request for your country.">
+    <title>ClearPath Lending — a clearer first step</title>
     <link rel="stylesheet" href="/assets/styles.css">
     <script src="/assets/app.js" defer></script>
   </head>
   <body>
     <div class="page-shell">
       <header class="site-header">
-        <a class="brand" href="/" aria-label="GetYourLoan home">
-          <span class="brand-mark" aria-hidden="true">g</span>
-          <span>getyourloan<span class="brand-period">.</span></span>
+        <a class="brand" href="/" aria-label="ClearPath Lending home">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>ClearPath Lending</span>
         </a>
-        <nav class="main-nav" aria-label="Choose your country">
-          <a href="/in">India</a>
-          <a href="/us">United States</a>
-          <a href="/uk">United Kingdom</a>
-        </nav>
+        <select class="country-select" id="country-select" aria-label="Choose your country">
+          <option value="">Choose country</option>
+          <option value="/in">India</option>
+          <option value="/us">United States</option>
+          <option value="/uk">United Kingdom</option>
+        </select>
         <div class="header-action">
           <a class="button button-outline button-small" id="account-link" href="/in/login">Sign in <span aria-hidden="true">↗</span></a>
         </div>
@@ -32,8 +33,8 @@
 
       <footer class="site-footer">
         <a class="brand brand-footer" href="/">
-          <span class="brand-mark" aria-hidden="true">g</span>
-          <span>getyourloan<span class="brand-period">.</span></span>
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>ClearPath Lending</span>
         </a>
         <p>Thoughtful first steps, wherever you call home.</p>
         <span class="footer-note">Your request is not a loan approval or offer.</span>

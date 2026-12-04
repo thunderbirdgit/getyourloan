@@ -21,7 +21,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="GetYourLoan Gateway", lifespan=lifespan)
+app = FastAPI(title="ClearPath Lending Gateway", lifespan=lifespan)
 app.mount("/assets", StaticFiles(directory=os.path.join(STATIC_DIR, "assets")), name="assets")
 
 
