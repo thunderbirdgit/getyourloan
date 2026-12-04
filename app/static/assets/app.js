@@ -258,6 +258,13 @@ function applicationView(email) {
         </div>
         <form id="loan-form" class="application-form">
           <div class="account-chip"><span class="account-chip-icon">✓</span><span>Signed in as <strong>${safeEmail}</strong></span><button type="button" id="signout-button" class="text-button">Sign out</button></div>
+          ${regionCode === "in" ? `
+          <div class="digilocker-verification">
+            <p class="field-hint"><strong id="digilocker-title">Optional e-Aadhaar verification</strong><br><span id="digilocker-description">Verify with DigiLocker before filling in the form. Your form details are not saved while you leave this page.</span></p>
+            <label class="consent-label"><input id="digilocker-consent" type="checkbox"><span id="digilocker-consent-label">I consent to DigiLocker sharing my e-Aadhaar with ClearPath for identity verification.</span></label>
+            <button class="button button-outline button-small" id="digilocker-start" type="button" disabled><span id="digilocker-button-label">Verify with DigiLocker</span> <span aria-hidden="true">↗</span></button>
+            <p class="field-hint" id="digilocker-status" role="status" aria-live="polite"></p>
+          </div>` : ""}
           <label for="full-name">Full name <span class="required-star">*</span></label>
           <input id="full-name" name="full_name" type="text" autocomplete="name" placeholder="Your full name" required minlength="2" maxlength="120">
           <label for="phone">Phone number <span class="required-star">*</span></label>
@@ -310,6 +317,71 @@ function showError(element, error) {
   element.hidden = false;
 }
 
+async function setupDigiLocker() {
+  const consent = document.querySelector("#digilocker-consent");
+  if (!consent) return;
+
+  const verifyButton = document.querySelector("#digilocker-start");
+  const status = document.querySelector("#digilocker-status");
+  const title = document.querySelector("#digilocker-title");
+  const description = document.querySelector("#digilocker-description");
+  const consentLabel = document.querySelector("#digilocker-consent-label");
+  const buttonLabel = document.querySelector("#digilocker-button-label");
+  const query = new URLSearchParams(window.location.search);
+  const result = query.get("digilocker");
+  if (result) window.history.replaceState(null, "", window.location.pathname);
+
+  let configured = false;
+  try {
+    const verification = await request("/api/verification/digilocker/status");
+    configured = verification.configured;
+    if (verification.mode === "mock") {
+      title.textContent = "Local DigiLocker demo — not real verification";
+      description.textContent =
+        "This simulated flow uses synthetic data. It does not verify your identity.";
+      consentLabel.textContent =
+        "I understand this local demo does not verify my identity.";
+      buttonLabel.textContent = "Run local demo";
+      if (verification.demo_completed || result === "demo") {
+        status.textContent = "Demo completed — no identity was verified.";
+      } else {
+        status.textContent = "Demo mode is active; this will not verify identity.";
+      }
+    } else if (verification.verified) {
+      status.textContent = "DigiLocker returned a successful e-Aadhaar document.";
+    } else if (result === "cancelled") {
+      status.textContent = "Verification was cancelled. You can continue without it.";
+    } else if (result === "error") {
+      status.textContent = "We couldn't complete verification. You can retry or continue without it.";
+    } else if (!configured) {
+      status.textContent = "DigiLocker sandbox is not configured. You can continue without verification.";
+    }
+  } catch (error) {
+    status.textContent = error.message;
+  }
+
+  const updateButton = () => {
+    verifyButton.disabled = !configured || !consent.checked;
+  };
+  consent.addEventListener("change", updateButton);
+  verifyButton.addEventListener("click", async () => {
+    status.textContent = "";
+    verifyButton.disabled = true;
+    try {
+      const result = await request("/api/verification/digilocker/start", {
+        method: "POST",
+        body: JSON.stringify({ consent: true }),
+      });
+      if (!result.authorization_url) throw new Error("DigiLocker did not start verification.");
+      window.location.assign(result.authorization_url);
+    } catch (error) {
+      status.textContent = error.message;
+      updateButton();
+    }
+  });
+  updateButton();
+}
+
 function setupAuth() {
   const form = document.querySelector("#auth-form");
   const signinTab = document.querySelector("#signin-tab");
@@ -359,6 +431,7 @@ async function setupLoanForm(email) {
   const form = document.querySelector("#loan-form");
   const submit = document.querySelector("#loan-submit");
   const errorBox = document.querySelector("#loan-error");
+  setupDigiLocker();
   document.querySelector("#signout-button").addEventListener("click", async () => {
     await request("/api/auth/logout", { method: "POST" });
     window.location.assign(`/${regionCode}/login`);

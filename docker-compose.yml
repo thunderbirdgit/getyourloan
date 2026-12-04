@@ -66,9 +66,15 @@ services:
   gateway:
     build: .
     environment:
+      APP_ENV: ${APP_ENV:-development}
       AUTH_SERVICE_URL: http://auth-service:8001
       LOAN_SERVICE_URL: http://loan-service:8002
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      DIGILOCKER_MODE: ${DIGILOCKER_MODE:-disabled}
+      DIGILOCKER_CLIENT_ID: ${DIGILOCKER_CLIENT_ID:-}
+      DIGILOCKER_CLIENT_SECRET: ${DIGILOCKER_CLIENT_SECRET:-}
+      DIGILOCKER_REDIRECT_URI: ${DIGILOCKER_REDIRECT_URI:-}
+      DIGILOCKER_STATE_SECRET: ${DIGILOCKER_STATE_SECRET:-}
     depends_on:
       auth-service:
         condition: service_healthy

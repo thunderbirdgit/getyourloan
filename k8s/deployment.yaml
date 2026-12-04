@@ -197,12 +197,40 @@ spec:
             - name: http
               containerPort: 8000
           env:
+            - name: APP_ENV
+              value: production
+            - name: DIGILOCKER_MODE
+              value: api_setu
             - name: AUTH_SERVICE_URL
               value: http://auth-service:8001
             - name: LOAN_SERVICE_URL
               value: http://loan-service:8002
             - name: COOKIE_SECURE
               value: "true"
+            - name: DIGILOCKER_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: getyourloan-secrets
+                  key: DIGILOCKER_CLIENT_ID
+                  optional: true
+            - name: DIGILOCKER_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: getyourloan-secrets
+                  key: DIGILOCKER_CLIENT_SECRET
+                  optional: true
+            - name: DIGILOCKER_REDIRECT_URI
+              valueFrom:
+                secretKeyRef:
+                  name: getyourloan-secrets
+                  key: DIGILOCKER_REDIRECT_URI
+                  optional: true
+            - name: DIGILOCKER_STATE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: getyourloan-secrets
+                  key: DIGILOCKER_STATE_SECRET
+                  optional: true
           resources:
             requests:
               cpu: 100m

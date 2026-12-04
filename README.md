@@ -61,6 +61,7 @@ photographers do not endorse ClearPath Lending.
 ```mermaid
 flowchart LR
     Browser[Browser]
+    DigiLocker[API Setu / DigiLocker sandbox]
 
     subgraph Cluster[Kubernetes cluster]
         Stable[Stable gateway Service<br/>port 80 / NodePort 30080]
@@ -92,11 +93,16 @@ flowchart LR
     end
 
     Browser --> Stable
+    Browser -->|consent redirect| DigiLocker
+    DigiLocker -->|authorization-code redirect| Browser
+    Stable -->|server-side token and e-Aadhaar request| DigiLocker
 ```
 
 Only one of the stable gateway's two color routes is selected at a time. The
 gateway serves the regional pages and static assets, and proxies browser API
 requests to the matching color's authentication and loan services. The
+India-only DigiLocker flow redirects the browser for consent and performs the
+token and e-Aadhaar requests server-side. The
 authentication service owns its account database; the loan service owns its
 application database. Both colors share these databases during a rollout, so
 schema changes must remain compatible with both versions while they overlap.
@@ -105,7 +111,7 @@ schema changes must remain compatible with both versions while they overlap.
 
 | Service | Port | Responsibility |
 | --- | ---: | --- |
-| `gateway` | 8000 in Compose; port 80 in Kubernetes | Regional pages, static assets, same-origin API proxy |
+| `gateway` | 8000 in Compose; port 80 in Kubernetes | Regional pages, static assets, API proxy, optional DigiLocker OAuth |
 | `auth-service` | 8001 | Account registration, login, and JWT validation |
 | `loan-service` | 8002 | Authenticated loan requests and SQL persistence |
 | `auth-db` | 5432 internally | Account database |
@@ -150,6 +156,69 @@ The loan database owns the `loan_applications` table:
 SQLAlchemy creates tables when each service starts. For production schema
 evolution, use versioned migrations such as Alembic rather than relying on
 `create_all`.
+
+## Optional Aadhaar verification through DigiLocker
+
+The India loan-details form offers an optional **Verify with DigiLocker** flow.
+It does not ask applicants to enter an Aadhaar number. The applicant consents
+and signs in on DigiLocker/MeriPehchaan; the gateway uses OAuth authorization
+code flow with PKCE, exchanges the code server-side, and requests the e-Aadhaar
+XML from the API Setu sandbox. The response is checked for a successful KYC
+result, UID data, and a signature value. The raw document, Aadhaar number, and
+access token are not stored or returned to the browser. Only a short-lived,
+encrypted, HttpOnly cookie records the result for the signed-in account. Loan
+submission remains optional and does not depend on verification. This flow
+does not independently verify the XML signature against a UIDAI trust anchor
+or establish a match between document details and the loan form.
+
+### Local mock mode
+
+The local FastAPI mock simulates the authorization-code, PKCE, token, and XML
+response steps with synthetic data. It makes no request to DigiLocker and does
+not verify anyone's identity. The UI labels its result **Demo only — not real
+verification**, and the backend keeps mock completion separate from the real
+`verified` status.
+
+The Minikube manifests set `APP_ENV=development` and `DIGILOCKER_MODE=mock`.
+The Minikube manifest sets the callback URI to the local port-forward address.
+Generate a state secret locally with `openssl rand -hex 32`. For an existing
+Secret, use a merge patch or secret manager to add the state key; do not
+replace the Secret because it also contains database and session credentials.
+Then restart the gateway:
+
+```sh
+DIGILOCKER_STATE_SECRET="$(openssl rand -hex 32)"
+kubectl -n getyourloan patch secret getyourloan-secrets --type=merge \
+  -p "{\"stringData\":{\"DIGILOCKER_STATE_SECRET\":\"$DIGILOCKER_STATE_SECRET\"}}"
+unset DIGILOCKER_STATE_SECRET
+kubectl rollout restart deployment/gateway-green -n getyourloan
+kubectl rollout status deployment/gateway-green -n getyourloan
+kubectl port-forward -n getyourloan service/gateway 18000:80
+```
+
+For Docker Compose, copy `.env.example` to `.env`, set
+`DIGILOCKER_MODE=mock`, `DIGILOCKER_REDIRECT_URI` to
+`http://localhost:8000/api/verification/digilocker/callback`, and set a random
+`DIGILOCKER_STATE_SECRET`. Recreate the gateway with
+`docker compose up -d --force-recreate gateway`. Do not use mock mode in
+production.
+
+### Real API Setu integration
+
+The real flow uses the API Setu sandbox endpoints by default. It requires a
+DigiLocker application with client credentials and a callback URI registered
+with the provider. Configure `DIGILOCKER_MODE=api_setu`,
+`DIGILOCKER_CLIENT_ID`, `DIGILOCKER_CLIENT_SECRET`,
+`DIGILOCKER_REDIRECT_URI`, and a random `DIGILOCKER_STATE_SECRET` of at least
+32 characters. The redirect URI must exactly match the registered value. Keep
+credentials out of source control. The local `.env.example` has blank
+credential placeholders. See the
+[API Setu DigiLocker sandbox docs](https://sandbox.api-setu.in/api-collection/digilocker/0#/docs/).
+
+Before production, obtain provider approval and production credentials and
+endpoints for the use case; review consent, Aadhaar-data handling, signature
+verification, and retention requirements with the provider and qualified
+counsel.
 
 ## Prerequisites
 
@@ -223,14 +292,16 @@ kubectl create namespace getyourloan --dry-run=client -o yaml | kubectl apply -f
 JWT_SECRET="$(openssl rand -hex 32)"
 AUTH_DB_PASSWORD="$(openssl rand -hex 16)"
 LOAN_DB_PASSWORD="$(openssl rand -hex 16)"
+DIGILOCKER_STATE_SECRET="$(openssl rand -hex 32)"
 kubectl -n getyourloan create secret generic getyourloan-secrets \
   --from-literal="JWT_SECRET=$JWT_SECRET" \
   --from-literal="AUTH_DB_PASSWORD=$AUTH_DB_PASSWORD" \
   --from-literal="LOAN_DB_PASSWORD=$LOAN_DB_PASSWORD" \
+  --from-literal="DIGILOCKER_STATE_SECRET=$DIGILOCKER_STATE_SECRET" \
   --from-literal="AUTH_DATABASE_URL=postgresql+psycopg://auth_user:$AUTH_DB_PASSWORD@auth-db:5432/auth_db" \
   --from-literal="LOAN_DATABASE_URL=postgresql+psycopg://loans_user:$LOAN_DB_PASSWORD@loans-db:5432/loans_db" \
   --dry-run=client -o yaml | kubectl apply -f -
-unset JWT_SECRET AUTH_DB_PASSWORD LOAN_DB_PASSWORD
+unset JWT_SECRET AUTH_DB_PASSWORD LOAN_DB_PASSWORD DIGILOCKER_STATE_SECRET
 
 kubectl apply -f k8s/minikube.yaml
 kubectl get pods -n getyourloan --watch
